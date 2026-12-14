@@ -1,4 +1,3 @@
-// Integration tests: start the real server on a free port with a temporary history file.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -36,7 +35,7 @@ test('GET / returns the form as HTML', async () => {
   assert.match(res.headers.get('content-type'), /text\/html; charset=utf-8/);
   const html = await res.text();
   assert.match(html, /<form/);
-  assert.doesNotMatch(html, /\{\{/); // every template token was replaced
+  assert.doesNotMatch(html, /\{\{/);
 });
 
 test('GET /style.css returns text/css', async () => {
@@ -82,7 +81,7 @@ test('POST /calculate with invalid form returns 400 and keeps the entered values
   assert.equal(res.status, 400);
   const html = await res.text();
   assert.match(html, /value="50"/);
-  assert.match(html, /value="&lt;b&gt;x&lt;\/b&gt;"/); // escaped, not executed
+  assert.match(html, /value="&lt;b&gt;x&lt;\/b&gt;"/);
   assert.match(html, /<option value="member" selected>/);
   assert.match(html, /between 100 and 100000 KZT/);
 });
@@ -104,7 +103,7 @@ test('GET /api/history validates limit', async () => {
 
 test('history is newest first', async () => {
   const history = await (await fetch(`${base}/api/history`)).json();
-  assert.equal(history[0].result.total, 9600); // POST above came after the API call
+  assert.equal(history[0].result.total, 9600);
 });
 
 test('concurrent writes do not lose records', async () => {
@@ -160,7 +159,7 @@ test('wrong method on a known path returns 405 with Allow', async () => {
 test('corrupted history file returns a generic 500 without a stack trace', async () => {
   await writeFile(app.storage.file, '{ not json');
   const original = console.error;
-  console.error = () => {}; // keep the test output clean
+  console.error = () => {};
   try {
     const res = await fetch(`${base}/api/history`);
     assert.equal(res.status, 500);

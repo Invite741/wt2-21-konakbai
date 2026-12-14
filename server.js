@@ -1,5 +1,3 @@
-// WT2 A1 - Variant 21 Coworking and Meeting Rooms.
-// Plain node:http server (no Express): routing, body parsing, validation, JSON-file history, logging.
 import http from 'node:http';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
@@ -32,7 +30,6 @@ import {
 const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 
 export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } = {}) {
-  // ---------- handlers ----------
 
   async function renderFormPage(state) {
     const template = await readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
@@ -47,7 +44,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
     sendCss(res, 200, await readFile(path.join(PUBLIC_DIR, 'style.css'), 'utf8'));
   }
 
-  // Runs the calculator for valid values and stores { id, input, result, createdAt }.
   async function calculateAndStore(values) {
     const result = calculateBookingCost(values);
     return storage.add(values, result);
@@ -57,7 +53,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
     const raw = parseForm(await readBody(req));
     const { ok, values, errors } = validateBookingInput(raw);
     if (!ok) {
-      // 400 + the same form with the entered values kept and one message per field.
       sendHtml(res, 400, await renderFormPage({ values: raw, errors }));
       return;
     }
@@ -98,7 +93,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
     sendNoContent(res);
   }
 
-  // Bonus: the whole history as a CSV download.
   async function getHistoryCsv(req, res) {
     const records = await storage.list();
     const header = ['id', 'createdAt', 'hourlyRate', 'startTime', 'endTime', 'memberType', 'projector',
@@ -115,7 +109,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
     sendHtml(res, 200, renderAbout());
   }
 
-  // ---------- route table (bonus): "METHOD /path" -> handler ----------
   const routes = new Map([
     ['GET /', showForm],
     ['GET /style.css', serveCss],
@@ -136,7 +129,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
     return methods;
   }
 
-  // ---------- one place for 404 / 405 / 413 / 500 ----------
   async function handleRequest(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const isApi = url.pathname.startsWith('/api/');
@@ -160,14 +152,12 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
       else sendHtml(res, 404, renderNotFound(url.pathname));
     } catch (err) {
       if (err instanceof HttpError && err.status === 413) {
-        // Tell the client we stop reading and close the connection.
         const headers = { Connection: 'close' };
         if (isApi) sendJson(res, 413, { error: 'PayloadTooLarge', message: err.message }, headers);
         else sendHtml(res, 413, renderError(413, 'Request body is too large (max 10 KB)'), headers);
         return;
       }
 
-      // Log the details on the server, send only a generic message to the client.
       console.error(`[error] ${req.method} ${req.url}:`, err);
       if (res.headersSent) {
         res.destroy();
@@ -180,7 +170,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
 
   const server = http.createServer((req, res) => {
     const started = process.hrtime.bigint();
-    // One log line per request when the response is finished.
     res.on('finish', () => {
       const ms = Number(process.hrtime.bigint() - started) / 1e6;
       console.log(`${new Date().toISOString()} ${req.method} ${req.url} ${res.statusCode} ${ms.toFixed(1)}ms`);
@@ -191,7 +180,6 @@ export function createApp({ storage = createStorage(process.env.HISTORY_FILE) } 
   return { server, storage, routes };
 }
 
-// Start the server only when this file is run directly (node server.js), not when imported by tests.
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const PORT = Number(process.env.PORT) || 3000;
   const { server, storage } = createApp();

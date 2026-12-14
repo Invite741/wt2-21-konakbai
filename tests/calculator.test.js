@@ -2,13 +2,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateBookingCost, timeToMinutes } from '../lib/calculator.js';
 
-// All expected values below were calculated by hand:
-//   subtotal = rate * hours + rate * peakHours * 0.2
-//   total    = subtotal - subtotal * discount + (projector ? 1000 : 0)
-
 describe('calculateBookingCost - typical inputs', () => {
   test('member, 10:00-12:00, projector: 2 peak hours', () => {
-    // 2000*2 = 4000, surcharge 2000*2*0.2 = 800, subtotal 4800, -20% = 960, +1000 => 4840
     const r = calculateBookingCost({ hourlyRate: 2000, startTime: '10:00', endTime: '12:00', memberType: 'member', projector: true });
     assert.equal(r.hours, 2);
     assert.equal(r.peakHours, 2);
@@ -24,7 +19,6 @@ describe('calculateBookingCost - typical inputs', () => {
   });
 
   test('guest, 17:00-20:00, no projector: 1 peak hour + 2 off-peak hours', () => {
-    // 3000*3 = 9000, surcharge 3000*1*0.2 = 600, subtotal 9600, no discount => 9600
     const r = calculateBookingCost({ hourlyRate: 3000, startTime: '17:00', endTime: '20:00', memberType: 'guest', projector: false });
     assert.equal(r.hours, 3);
     assert.equal(r.peakHours, 1);
@@ -36,7 +30,6 @@ describe('calculateBookingCost - typical inputs', () => {
   });
 
   test('resident, 19:00-21:00 evening: off-peak, 40 % discount', () => {
-    // 1500*2 = 3000, no surcharge, -40% = 1200 => 1800
     const r = calculateBookingCost({ hourlyRate: 1500, startTime: '19:00', endTime: '21:00', memberType: 'resident', projector: false });
     assert.equal(r.peakHours, 0);
     assert.equal(r.subtotal, 3000);
@@ -46,7 +39,6 @@ describe('calculateBookingCost - typical inputs', () => {
   });
 
   test('half hours are counted exactly: 08:30-10:30 guest', () => {
-    // 2500*2 = 5000, peak 09:00-10:30 = 1.5 h, surcharge 2500*1.5*0.2 = 750 => 5750
     const r = calculateBookingCost({ hourlyRate: 2500, startTime: '08:30', endTime: '10:30', memberType: 'guest', projector: false });
     assert.equal(r.peakHours, 1.5);
     assert.equal(r.offPeakHours, 0.5);
@@ -70,7 +62,6 @@ describe('calculateBookingCost - boundaries', () => {
   });
 
   test('09:00-18:00 is the full peak window: all 9 hours are peak', () => {
-    // 1000*9 = 9000, surcharge 1800, subtotal 10800, resident -40% = 4320 => 6480
     const r = calculateBookingCost({ hourlyRate: 1000, startTime: '09:00', endTime: '18:00', memberType: 'resident', projector: false });
     assert.equal(r.peakHours, 9);
     assert.equal(r.subtotal, 10800);
@@ -80,7 +71,6 @@ describe('calculateBookingCost - boundaries', () => {
 
   test('exactly 1 hour is the minimum allowed booking', () => {
     const r = calculateBookingCost({ hourlyRate: 1200, startTime: '13:15', endTime: '14:15', memberType: 'member', projector: true });
-    // 1200 + 240 = 1440, -20% = 288 => 1152 + 1000 = 2152
     assert.equal(r.hours, 1);
     assert.equal(r.total, 2152);
   });
