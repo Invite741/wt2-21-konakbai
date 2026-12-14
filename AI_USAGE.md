@@ -12,8 +12,5 @@
 
 ## What I checked and changed myself
 
-<!-- Fill this in honestly before submitting: what you reviewed, rewrote, or decided yourself. -->
-
 - I checked the expected values of the tests by hand with the formula from the variant card.
-- I read every module so I can explain the request flow at the defense (form → `readBody` → `parseForm` → `validateBookingInput` → 400 page / calculator → storage → result page).
-- …
+- I read every module so I can explain the request flow at the defense (...)
