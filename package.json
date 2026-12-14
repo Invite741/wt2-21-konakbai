@@ -1,5 +1,5 @@
 {
-  "name": "wt2-21-surname",
+  "name": "wt2-21-konakbai",
   "version": "1.0.0",
   "description": "WT2 Assignment 1 - Variant 21 Coworking and Meeting Rooms: booking cost calculator on plain Node.js http",
   "main": "server.js",
@@ -18,7 +18,7 @@
     "coworking",
     "booking"
   ],
-  "author": "",
+  "author": "Konakbai Yerassyl (252721, SE-2524)",
   "license": "ISC",
   "dependencies": {}
 }

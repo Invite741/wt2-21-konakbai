@@ -2,7 +2,7 @@
 
 **Variant 21 — Coworking and Meeting Rooms.** A booking-cost calculator served by a plain Node.js `http` server (no Express, no runtime dependencies). The browser posts a form, the server validates it, calculates the cost, stores the result in `data/history.json` and returns an HTML page or JSON.
 
-Student: **YOUR FULL NAME** · Student ID: **YOUR STUDENT ID** · Group: **YOUR GROUP**
+Student: **Konakbai Yerassyl** · Student ID: **252721** · Group: **SE-2524**
 
 ## The calculator (A1 card)
 
@@ -37,7 +37,7 @@ Output: hours, peak / off-peak hours, base cost, peak surcharge, subtotal, disco
 
 ```bash
 git clone <repository-url>
-cd wt2-21-<surname>
+cd wt2-21-konakbai
 npm install        # there are no runtime dependencies, this only creates package-lock.json
 npm test           # node:test — unit tests + HTTP integration tests
 npm start          # http://localhost:3000
