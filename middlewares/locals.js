@@ -4,7 +4,8 @@ const MESSAGES = { created: 'Room created', updated: 'Room updated', deleted: 'R
 
 export function locals(req, res, next) {
   res.locals.profile = profile;
-  res.locals.flash = typeof req.query.msg === 'string' ? (MESSAGES[req.query.msg] ?? null) : null;
+  const { msg } = req.query;
+  res.locals.flash = typeof msg === 'string' && Object.hasOwn(MESSAGES, msg) ? MESSAGES[msg] : null;
   res.locals.item = null;
   res.locals.values = {};
   res.locals.errors = {};

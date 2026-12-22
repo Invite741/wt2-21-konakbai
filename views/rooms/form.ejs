@@ -15,7 +15,7 @@
   </div>
 <% } %>
 
-<form class="card" method="post" action="<%= isEdit ? '/rooms/' + item.id : '/rooms' %>" novalidate>
+<form class="card" method="post" action="<%= isEdit ? '/rooms/' + item.id : '/rooms' %>">
   <div class="row">
     <div class="<%= cls('name') %>">
       <label for="name">Name</label>

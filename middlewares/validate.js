@@ -4,6 +4,12 @@ const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TRUE_VALUES = ['true', 'on', '1', 'yes'];
 
+function isRealDate(text) {
+  if (!DATE_PATTERN.test(text)) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
 const isEmpty = (raw) => raw === undefined || raw === null || (typeof raw === 'string' && raw.trim() === '');
 
 function checkArray(label, rule, raw) {
@@ -51,7 +57,7 @@ function checkField(name, rule, raw) {
       return { value: number };
     }
     case 'date': {
-      if (!DATE_PATTERN.test(text) || Number.isNaN(Date.parse(text))) return { error: `${label} must be a date in YYYY-MM-DD format` };
+      if (!isRealDate(text)) return { error: `${label} must be a date in YYYY-MM-DD format` };
       if (rule.min !== undefined && text < rule.min) return { error: `${label} must not be before ${rule.min}` };
       if (rule.max !== undefined && text > rule.max) return { error: `${label} must not be after ${rule.max}` };
       return { value: text };
