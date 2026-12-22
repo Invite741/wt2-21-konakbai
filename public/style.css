@@ -181,7 +181,7 @@ tr.total td { font-weight: 700; font-size: 1.1rem; border-bottom: 0; }
 
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 1rem; align-items: end; }
 .filters .field { margin-bottom: 0.75rem; }
-.filters .actions { margin: 0 0 0.75rem; }
+.filters .actions { margin: 0; grid-column: 1 / -1; }
 
 .field textarea {
   font: inherit;
@@ -199,6 +199,8 @@ fieldset.field legend { font-weight: 600; padding: 0 0.3rem; }
 .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.3rem 1rem; }
 .checks label { font-weight: 400; display: flex; gap: 0.5rem; align-items: center; margin: 0; }
 .checks input { width: auto; }
+.field .check { display: flex; gap: 0.5rem; align-items: center; }
+.field .check input { width: auto; }
 
 .badge-inactive { color: var(--muted); background: #eceef2; }
 .badge-active { color: var(--ok); background: var(--ok-bg); }

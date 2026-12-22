@@ -8,7 +8,7 @@
 
 <% if (Object.keys(errors).length > 0) { %>
   <div class="error-summary" role="alert">
-    <strong>The room was not saved: <%= formError %></strong>
+    <strong>The room was not saved. Please fix:</strong>
     <ul>
       <% for (const message of Object.values(errors)) { %><li><%= message %></li><% } %>
     </ul>
@@ -19,8 +19,8 @@
   <div class="row">
     <div class="<%= cls('name') %>">
       <label for="name">Name</label>
-      <input id="name" name="name" type="text" required minlength="<%= LIMITS.name.min %>" maxlength="<%= LIMITS.name.max %>" value="<%= values.name ?? '' %>" aria-describedby="name-error">
-      <% if (err('name')) { %><span class="field-error" id="name-error"><%= err('name') %></span><% } %>
+      <input id="name" name="name" type="text" required minlength="<%= LIMITS.name.min %>" maxlength="<%= LIMITS.name.max %>" value="<%= values.name ?? '' %>">
+      <% if (err('name')) { %><span class="field-error"><%= err('name') %></span><% } %>
     </div>
     <div class="<%= cls('type') %>">
       <label for="type">Type</label>
@@ -65,7 +65,7 @@
   </div>
 
   <div class="field">
-    <label><input type="checkbox" name="isActive" value="true" <%= values.isActive ? 'checked' : '' %>> Active (can be booked)</label>
+    <label class="check"><input type="checkbox" name="isActive" value="true" <%= values.isActive ? 'checked' : '' %>> Active (can be booked)</label>
   </div>
 
   <div class="actions">
