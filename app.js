@@ -7,6 +7,7 @@ import { notFound } from './middlewares/not-found.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import pagesRoutes from './routes/pages.routes.js';
 import roomsRoutes from './routes/rooms.routes.js';
+import calculatorRoutes from './routes/calculator.routes.js';
 import apiRoutes from './routes/api.routes.js';
 import { ROOM_TYPES, AMENITIES, SORT_FIELDS, LIMITS } from './models/room.schema.js';
 
@@ -31,6 +32,7 @@ app.use(logger(process.env.NODE_ENV === 'test' ? () => {} : undefined));
 
 app.use('/', pagesRoutes);
 app.use('/rooms', roomsRoutes);
+app.use('/calculator', calculatorRoutes);
 app.use('/api', apiRoutes);
 
 app.use(notFound);
