@@ -1,0 +1,93 @@
+<%- include('../partials/header', { title: title }) %>
+<%
+  const keep = ['q', 'type', 'active', 'sort', 'order', 'limit'];
+  const pageLink = (page) => {
+    const params = new URLSearchParams();
+    for (const key of keep) if (query[key] !== undefined && query[key] !== '') params.set(key, query[key]);
+    params.set('page', page);
+    return '/rooms?' + params.toString();
+  };
+%>
+<h1>Rooms</h1>
+<p class="lead"><%= pagination.total %> room(s) found.</p>
+
+<form class="card filters" method="get" action="/rooms" aria-label="Search, filter and sort">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" maxlength="100" value="<%= query.q || '' %>" placeholder="name, amenity, text">
+  </div>
+  <div class="field">
+    <label for="type">Type</label>
+    <select id="type" name="type">
+      <option value="">All types</option>
+      <% for (const t of ROOM_TYPES) { %>
+        <option value="<%= t %>" <%= query.type === t ? 'selected' : '' %>><%= t %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="active">Status</label>
+    <select id="active" name="active">
+      <option value="">Any</option>
+      <option value="true" <%= query.active === 'true' ? 'selected' : '' %>>Active</option>
+      <option value="false" <%= query.active === 'false' ? 'selected' : '' %>>Inactive</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <% for (const f of SORT_FIELDS) { %>
+        <option value="<%= f %>" <%= query.sort === f ? 'selected' : '' %>><%= f %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="order">Order</label>
+    <select id="order" name="order">
+      <option value="asc" <%= query.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+      <option value="desc" <%= query.order === 'desc' ? 'selected' : '' %>>Descending</option>
+    </select>
+  </div>
+  <div class="actions">
+    <button class="button" type="submit">Apply</button>
+    <a class="button secondary" href="/rooms">Reset</a>
+  </div>
+</form>
+
+<div class="actions">
+  <a class="button" href="/rooms/new">Add room</a>
+</div>
+
+<% if (rooms.length === 0) { %>
+  <p class="empty card">No rooms match the current filters.</p>
+<% } else { %>
+  <div class="card table-scroll">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Type</th><th class="num">Capacity</th><th class="num">Floor</th><th class="num">Hourly rate</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% for (const room of rooms) { %>
+          <tr>
+            <td><a href="/rooms/<%= room.id %>"><%= room.name %></a></td>
+            <td><%= room.type %></td>
+            <td class="num"><%= room.capacity %></td>
+            <td class="num"><%= room.floor %></td>
+            <td class="num"><%= kzt(room.hourlyRate) %></td>
+            <td><span class="badge <%= room.isActive ? 'badge-active' : 'badge-inactive' %>"><%= room.isActive ? 'Active' : 'Inactive' %></span></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+  <nav class="pagination" aria-label="Pagination">
+    <% if (pagination.page > 1) { %>
+      <a class="button secondary" href="<%= pageLink(pagination.page - 1) %>" rel="prev">Previous</a>
+    <% } else { %><span></span><% } %>
+    <span class="muted">Page <%= pagination.page %> of <%= pagination.pages %></span>
+    <% if (pagination.page < pagination.pages) { %>
+      <a class="button secondary" href="<%= pageLink(pagination.page + 1) %>" rel="next">Next</a>
+    <% } else { %><span></span><% } %>
+  </nav>
+<% } %>
+<%- include('../partials/footer') %>

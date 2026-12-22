@@ -1,0 +1,158 @@
+[
+  {
+    "id": "8ee89d57-8dd9-4fa1-8848-fc34f8c0703a",
+    "name": "Alatau Boardroom",
+    "type": "boardroom",
+    "capacity": 16,
+    "hourlyRate": 9000,
+    "floor": 5,
+    "amenities": [
+      "projector",
+      "whiteboard",
+      "video-conference",
+      "wifi",
+      "air-conditioning",
+      "coffee"
+    ],
+    "description": "Large boardroom with a panoramic view for board meetings and client presentations.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "52957d33-cdcb-47b8-bd1f-53ca2d352b03",
+    "name": "Baiterek Meeting Room",
+    "type": "meeting",
+    "capacity": 8,
+    "hourlyRate": 4500,
+    "floor": 3,
+    "amenities": [
+      "projector",
+      "whiteboard",
+      "wifi",
+      "air-conditioning"
+    ],
+    "description": "Mid-size meeting room for team planning and workshops.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "c75a0d66-e705-414b-84be-50548299f513",
+    "name": "Charyn Meeting Room",
+    "type": "meeting",
+    "capacity": 6,
+    "hourlyRate": 3500,
+    "floor": 3,
+    "amenities": [
+      "tv-screen",
+      "whiteboard",
+      "wifi"
+    ],
+    "description": "Quiet room with a wall TV for screen sharing.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "dc813268-4585-4a7c-89ee-9d87fbff7816",
+    "name": "Focus Booth 1",
+    "type": "phone-booth",
+    "capacity": 2,
+    "hourlyRate": 1200,
+    "floor": 1,
+    "amenities": [
+      "wifi",
+      "air-conditioning"
+    ],
+    "description": "Soundproof phone booth for calls and quick video meetings.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "d03e9991-f20c-47cf-bf02-aeaca0b81c6b",
+    "name": "Focus Booth 2",
+    "type": "phone-booth",
+    "capacity": 1,
+    "hourlyRate": 1000,
+    "floor": 1,
+    "amenities": [
+      "wifi"
+    ],
+    "description": "Single-seat soundproof booth.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "79d266c2-7b17-41c3-8ae5-f4615ee26405",
+    "name": "Open Space Alpha",
+    "type": "coworking",
+    "capacity": 30,
+    "hourlyRate": 2000,
+    "floor": 2,
+    "amenities": [
+      "wifi",
+      "coffee",
+      "standing-desks",
+      "air-conditioning"
+    ],
+    "description": "Hot desks in a bright open space with a free coffee corner.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "80a6b151-6cd2-4d5c-b3ef-0a0aad9c4ce9",
+    "name": "Tengri Event Hall",
+    "type": "event",
+    "capacity": 50,
+    "hourlyRate": 15000,
+    "floor": 0,
+    "amenities": [
+      "projector",
+      "video-conference",
+      "wifi",
+      "air-conditioning",
+      "tv-screen"
+    ],
+    "description": "Ground-floor hall for meetups, lectures and small conferences.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "1ca70c33-530e-4411-a17f-4874cdaba907",
+    "name": "Yerassyl Konakbai Studio (ID 252721)",
+    "type": "meeting",
+    "capacity": 4,
+    "hourlyRate": 3000,
+    "floor": 4,
+    "amenities": [
+      "whiteboard",
+      "tv-screen",
+      "wifi",
+      "standing-desks"
+    ],
+    "description": "Demo room created by Konakbai Yerassyl, student ID 252721, group SE-2524.",
+    "isActive": true,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  },
+  {
+    "id": "35127917-1c38-4a59-938b-559f5460177e",
+    "name": "Old Archive Room",
+    "type": "meeting",
+    "capacity": 10,
+    "hourlyRate": 2500,
+    "floor": -1,
+    "amenities": [
+      "whiteboard"
+    ],
+    "description": "Basement room closed for renovation.",
+    "isActive": false,
+    "createdAt": "2026-12-15T09:00:00.000Z",
+    "updatedAt": "2026-12-15T09:00:00.000Z"
+  }
+]

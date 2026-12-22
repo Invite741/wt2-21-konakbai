@@ -1,0 +1,30 @@
+<%- include('../partials/header', { title: title }) %>
+<section class="card">
+  <h1><%= room.name %></h1>
+  <p><span class="badge <%= room.isActive ? 'badge-active' : 'badge-inactive' %>"><%= room.isActive ? 'Active' : 'Inactive' %></span></p>
+  <dl class="details">
+    <dt>Type</dt><dd><%= room.type %></dd>
+    <dt>Capacity</dt><dd><%= room.capacity %> people</dd>
+    <dt>Floor</dt><dd><%= room.floor %></dd>
+    <dt>Hourly rate</dt><dd><%= kzt(room.hourlyRate) %></dd>
+    <dt>Amenities</dt>
+    <dd>
+      <% if (room.amenities.length === 0) { %><span class="muted">none</span><% } %>
+      <% for (const a of room.amenities) { %><span class="tag"><%= a %></span><% } %>
+    </dd>
+    <dt>Description</dt><dd><%= room.description || '—' %></dd>
+    <dt>Created</dt><dd><%= room.createdAt %></dd>
+    <dt>Updated</dt><dd><%= room.updatedAt %></dd>
+    <dt>ID</dt><dd><code><%= room.id %></code></dd>
+  </dl>
+  <div class="actions">
+    <a class="button" href="/rooms/<%= room.id %>/edit">Edit</a>
+    <a class="button secondary" href="/calculator?hourlyRate=<%= room.hourlyRate %>">Calculate booking cost</a>
+    <a class="button secondary" href="/api/rooms/<%= room.id %>">JSON</a>
+    <form class="inline-form" method="post" action="/rooms/<%= room.id %>/delete" onsubmit="return confirm('Delete this room? This cannot be undone.')">
+      <button class="button danger" type="submit">Delete</button>
+    </form>
+    <a class="button secondary" href="/rooms">Back to the list</a>
+  </div>
+</section>
+<%- include('../partials/footer') %>

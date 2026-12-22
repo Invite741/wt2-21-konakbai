@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "WT2 A2 - Variant 21 Coworking rooms",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /api/rooms (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rooms"
+      }
+    },
+    {
+      "name": "GET /api/rooms with filter and sort (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rooms?type=meeting&q=wifi&sort=hourlyRate&order=desc"
+      }
+    },
+    {
+      "name": "GET /api/rooms invalid sort (400)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rooms?sort=password"
+      }
+    },
+    {
+      "name": "GET /api/rooms/:id unknown (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/rooms/unknown"
+      }
+    },
+    {
+      "name": "GET /api/calculate (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/calculate?hourlyRate=2000&startTime=16:00&endTime=19:30&memberType=member&projector=yes"
+      }
+    },
+    {
+      "name": "GET /api/calculate invalid (400)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/calculate?hourlyRate=abc"
+      }
+    },
+    {
+      "name": "POST /rooms (303, disable automatic redirects to see it)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/rooms",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Postman Room"
+            },
+            {
+              "key": "type",
+              "value": "meeting"
+            },
+            {
+              "key": "capacity",
+              "value": "6"
+            },
+            {
+              "key": "hourlyRate",
+              "value": "2500"
+            },
+            {
+              "key": "floor",
+              "value": "2"
+            },
+            {
+              "key": "amenities",
+              "value": "wifi"
+            },
+            {
+              "key": "isActive",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /rooms invalid capacity (400)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/rooms",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Another Room"
+            },
+            {
+              "key": "type",
+              "value": "meeting"
+            },
+            {
+              "key": "capacity",
+              "value": "99"
+            },
+            {
+              "key": "hourlyRate",
+              "value": "2500"
+            },
+            {
+              "key": "floor",
+              "value": "2"
+            },
+            {
+              "key": "amenities",
+              "value": "wifi"
+            },
+            {
+              "key": "isActive",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST /rooms duplicate name (409)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/rooms",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Alatau Boardroom"
+            },
+            {
+              "key": "type",
+              "value": "meeting"
+            },
+            {
+              "key": "capacity",
+              "value": "6"
+            },
+            {
+              "key": "hourlyRate",
+              "value": "2500"
+            },
+            {
+              "key": "floor",
+              "value": "2"
+            },
+            {
+              "key": "amenities",
+              "value": "wifi"
+            },
+            {
+              "key": "isActive",
+              "value": "true"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

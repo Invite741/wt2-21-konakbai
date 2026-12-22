@@ -1,0 +1,99 @@
+<%- include('partials/header', { title: 'Calculator' }) %>
+<%
+  const money = (v) => kzt(v);
+  const badges = { 'off-peak': '●', mixed: '◐', peak: '▲' };
+  const cls = (name) => (errors[name] ? 'field invalid' : 'field');
+%>
+<h1>Booking cost calculator</h1>
+<p class="lead">Peak time 09:00–18:00 costs ×1.2, minimum booking 1 hour. Member −20 %, resident −40 %, projector +1 000 KZT.</p>
+
+<% if (Object.keys(errors).length > 0) { %>
+  <div class="error-summary" role="alert">
+    <strong>Please fix the form:</strong>
+    <ul><% for (const message of Object.values(errors)) { %><li><%= message %></li><% } %></ul>
+  </div>
+<% } %>
+
+<form class="card" method="get" action="/calculator">
+  <div class="row">
+    <div class="<%= cls('hourlyRate') %>">
+      <label for="hourlyRate">Hourly rate (KZT)</label>
+      <input id="hourlyRate" name="hourlyRate" type="number" step="0.01" min="100" max="100000" required value="<%= values.hourlyRate ?? '' %>">
+      <% if (errors.hourlyRate) { %><span class="field-error"><%= errors.hourlyRate %></span><% } %>
+    </div>
+    <div class="<%= cls('memberType') %>">
+      <label for="memberType">Member type</label>
+      <select id="memberType" name="memberType" required>
+        <% for (const [value, label] of [['guest', 'Guest'], ['member', 'Member (−20 %)'], ['resident', 'Resident (−40 %)']]) { %>
+          <option value="<%= value %>" <%= values.memberType === value ? 'selected' : '' %>><%= label %></option>
+        <% } %>
+      </select>
+      <% if (errors.memberType) { %><span class="field-error"><%= errors.memberType %></span><% } %>
+    </div>
+    <div class="<%= cls('startTime') %>">
+      <label for="startTime">Start time</label>
+      <input id="startTime" name="startTime" type="time" required value="<%= values.startTime ?? '' %>">
+      <% if (errors.startTime) { %><span class="field-error"><%= errors.startTime %></span><% } %>
+    </div>
+    <div class="<%= cls('endTime') %>">
+      <label for="endTime">End time</label>
+      <input id="endTime" name="endTime" type="time" required value="<%= values.endTime ?? '' %>">
+      <% if (errors.endTime) { %><span class="field-error"><%= errors.endTime %></span><% } %>
+    </div>
+    <div class="<%= cls('projector') %>">
+      <label for="projector">Projector</label>
+      <select id="projector" name="projector" required>
+        <option value="no" <%= values.projector === 'no' ? 'selected' : '' %>>No</option>
+        <option value="yes" <%= values.projector === 'yes' ? 'selected' : '' %>>Yes (+1 000 KZT)</option>
+      </select>
+      <% if (errors.projector) { %><span class="field-error"><%= errors.projector %></span><% } %>
+    </div>
+  </div>
+  <div class="actions"><button class="button" type="submit">Calculate</button></div>
+</form>
+
+<% if (result) { %>
+  <section class="card" aria-live="polite">
+    <div class="total-box">
+      <div><div class="muted">Total</div><div class="total-amount"><%= money(result.total) %></div></div>
+      <span class="badge badge-<%= result.category %>"><span aria-hidden="true"><%= badges[result.category] %></span><%= result.category %></span>
+    </div>
+    <p><%= result.categoryLabel %></p>
+    <div class="table-scroll">
+      <table>
+        <tbody>
+          <tr><th>Hours</th><td class="num"><%= result.hours %></td></tr>
+          <tr><th>Peak hours</th><td class="num"><%= result.peakHours %></td></tr>
+          <tr><th>Off-peak hours</th><td class="num"><%= result.offPeakHours %></td></tr>
+          <tr><th>Base cost</th><td class="num"><%= money(result.baseCost) %></td></tr>
+          <tr><th>Peak surcharge</th><td class="num"><%= money(result.peakSurcharge) %></td></tr>
+          <tr><th>Subtotal</th><td class="num"><%= money(result.subtotal) %></td></tr>
+          <tr><th>Discount (<%= result.discountPercent %> %)</th><td class="num">−<%= money(result.memberDiscount) %></td></tr>
+          <tr><th>Equipment</th><td class="num"><%= money(result.equipmentFee) %></td></tr>
+          <tr class="total"><th>Total</th><td class="num"><%= money(result.total) %></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<% if (history.length > 0) { %>
+  <h2>Recent calculations</h2>
+  <div class="card table-scroll">
+    <table>
+      <thead><tr><th>Time</th><th>Rate</th><th>Slot</th><th>Member</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        <% for (const h of history) { %>
+          <tr>
+            <td><%= h.createdAt.slice(0, 16).replace('T', ' ') %></td>
+            <td><%= h.input.hourlyRate %></td>
+            <td><%= h.input.startTime %>–<%= h.input.endTime %></td>
+            <td><%= h.input.memberType %></td>
+            <td class="num"><%= money(h.result.total) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>
