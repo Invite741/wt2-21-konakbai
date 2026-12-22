@@ -1,0 +1,76 @@
+<%- include('../partials/header', { title: isEdit ? 'Edit room' : 'New room' }) %>
+<%
+  const selected = [].concat(values.amenities || []);
+  const err = (name) => errors[name];
+  const cls = (name) => (errors[name] ? 'field invalid' : 'field');
+%>
+<h1><%= isEdit ? 'Edit room' : 'New room' %></h1>
+
+<% if (Object.keys(errors).length > 0) { %>
+  <div class="error-summary" role="alert">
+    <strong>The room was not saved: <%= formError %></strong>
+    <ul>
+      <% for (const message of Object.values(errors)) { %><li><%= message %></li><% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form class="card" method="post" action="<%= isEdit ? '/rooms/' + item.id : '/rooms' %>" novalidate>
+  <div class="row">
+    <div class="<%= cls('name') %>">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" required minlength="<%= LIMITS.name.min %>" maxlength="<%= LIMITS.name.max %>" value="<%= values.name ?? '' %>" aria-describedby="name-error">
+      <% if (err('name')) { %><span class="field-error" id="name-error"><%= err('name') %></span><% } %>
+    </div>
+    <div class="<%= cls('type') %>">
+      <label for="type">Type</label>
+      <select id="type" name="type" required>
+        <% for (const t of ROOM_TYPES) { %>
+          <option value="<%= t %>" <%= values.type === t ? 'selected' : '' %>><%= t %></option>
+        <% } %>
+      </select>
+      <% if (err('type')) { %><span class="field-error"><%= err('type') %></span><% } %>
+    </div>
+    <div class="<%= cls('capacity') %>">
+      <label for="capacity">Capacity (people)</label>
+      <input id="capacity" name="capacity" type="number" step="1" required min="<%= LIMITS.capacity.min %>" max="<%= LIMITS.capacity.max %>" value="<%= values.capacity ?? '' %>">
+      <% if (err('capacity')) { %><span class="field-error"><%= err('capacity') %></span><% } %>
+    </div>
+    <div class="<%= cls('floor') %>">
+      <label for="floor">Floor</label>
+      <input id="floor" name="floor" type="number" step="1" required min="<%= LIMITS.floor.min %>" max="<%= LIMITS.floor.max %>" value="<%= values.floor ?? '' %>">
+      <% if (err('floor')) { %><span class="field-error"><%= err('floor') %></span><% } %>
+    </div>
+    <div class="<%= cls('hourlyRate') %>">
+      <label for="hourlyRate">Hourly rate (KZT)</label>
+      <input id="hourlyRate" name="hourlyRate" type="number" step="0.01" required min="<%= LIMITS.hourlyRate.min %>" max="<%= LIMITS.hourlyRate.max %>" value="<%= values.hourlyRate ?? '' %>">
+      <% if (err('hourlyRate')) { %><span class="field-error"><%= err('hourlyRate') %></span><% } %>
+    </div>
+  </div>
+
+  <fieldset class="<%= cls('amenities') %>">
+    <legend>Amenities</legend>
+    <div class="checks">
+      <% for (const a of AMENITIES) { %>
+        <label><input type="checkbox" name="amenities" value="<%= a %>" <%= selected.includes(a) ? 'checked' : '' %>> <%= a %></label>
+      <% } %>
+    </div>
+    <% if (err('amenities')) { %><span class="field-error"><%= err('amenities') %></span><% } %>
+  </fieldset>
+
+  <div class="<%= cls('description') %>">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" maxlength="<%= LIMITS.description.max %>"><%= values.description ?? '' %></textarea>
+    <% if (err('description')) { %><span class="field-error"><%= err('description') %></span><% } %>
+  </div>
+
+  <div class="field">
+    <label><input type="checkbox" name="isActive" value="true" <%= values.isActive ? 'checked' : '' %>> Active (can be booked)</label>
+  </div>
+
+  <div class="actions">
+    <button class="button" type="submit"><%= isEdit ? 'Save changes' : 'Create room' %></button>
+    <a class="button secondary" href="<%= isEdit ? '/rooms/' + item.id : '/rooms' %>">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>
