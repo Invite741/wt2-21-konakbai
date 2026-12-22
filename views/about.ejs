@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'About' }) %>
+<section class="card">
+  <h1>About</h1>
+  <dl class="details">
+    <dt>Student</dt><dd><%= profile.fullName %></dd>
+    <dt>Student ID</dt><dd><%= profile.studentId %></dd>
+    <dt>Group</dt><dd><%= profile.group %></dd>
+    <dt>Variant</dt><dd><%= profile.variant %></dd>
+    <dt>Domain</dt><dd><%= profile.domain %></dd>
+    <dt>Assignment</dt><dd>A2 — Web Application Architecture with Express</dd>
+  </dl>
+</section>
+<%- include('partials/footer') %>

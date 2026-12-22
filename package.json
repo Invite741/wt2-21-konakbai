@@ -1,7 +1,7 @@
 {
   "name": "wt2-21-konakbai",
-  "version": "1.0.0",
-  "description": "WT2 Assignment 1 - Variant 21 Coworking and Meeting Rooms: booking cost calculator on plain Node.js http",
+  "version": "2.0.0",
+  "description": "WT2 A2 - Variant 21 Coworking and Meeting Rooms: Express 5 + MVC + EJS",
   "main": "server.js",
   "type": "module",
   "scripts": {
@@ -20,5 +20,11 @@
   ],
   "author": "Konakbai Yerassyl (252721, SE-2524)",
   "license": "ISC",
-  "dependencies": {}
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
 }
