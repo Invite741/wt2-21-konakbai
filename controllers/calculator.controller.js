@@ -23,5 +23,5 @@ export async function page(req, res) {
 
 export async function api(req, res) {
   const { input, result } = await calculator.calculate(req.query);
-  res.json({ input, ...result });
+  res.json({ input, result, calculatedAt: new Date().toISOString() });
 }

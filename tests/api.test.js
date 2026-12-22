@@ -42,7 +42,7 @@ describe('JSON endpoints', () => {
   test('GET /api/calculate returns the A1 result or 400', async () => {
     const ok = await request(app)
       .get('/api/calculate?hourlyRate=2000&startTime=16:00&endTime=19:30&memberType=member&projector=yes').expect(200);
-    assert.equal(ok.body.total, 7240);
+    assert.equal(ok.body.result.total, 7240);
     const bad = await request(app).get('/api/calculate?hourlyRate=abc').expect(400);
     assert.ok(bad.body.fields.hourlyRate);
   });
