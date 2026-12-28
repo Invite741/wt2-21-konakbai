@@ -1,0 +1,1249 @@
+{
+  "info": {
+    "name": "WT2 A3 - Variant 21 Coworking and Meeting Rooms",
+    "description": "Run the folders in order: later requests use ids saved by earlier ones.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "bookingYear",
+      "value": ""
+    },
+    {
+      "key": "bookingDate",
+      "value": ""
+    },
+    {
+      "key": "holidayDate",
+      "value": ""
+    },
+    {
+      "key": "roomId",
+      "value": ""
+    },
+    {
+      "key": "roomName",
+      "value": ""
+    },
+    {
+      "key": "emptyRoomId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. External API",
+      "item": [
+        {
+          "name": "Holidays, also picks a free day for the bookings (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const day = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);",
+                  "pm.collectionVariables.set('bookingYear', day.getUTCFullYear());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const answer = pm.response.json();",
+                  "pm.test('Holidays have only the cleaned fields', () => {",
+                  "  pm.expect(answer.data).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(answer.data[0]).to.have.all.keys('date', 'name', 'localName', 'weekday', 'daysLeft');",
+                  "  pm.expect(answer.meta.source).to.be.oneOf(['api', 'memory', 'database']);",
+                  "});",
+                  "const closed = answer.data.map((holiday) => holiday.date);",
+                  "const day = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);",
+                  "while (closed.includes(day.toISOString().slice(0, 10))) day.setUTCDate(day.getUTCDate() + 1);",
+                  "pm.collectionVariables.set('bookingDate', day.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('holidayDate', closed.find((date) => date > day.toISOString().slice(0, 10)) || `${day.getUTCFullYear() + 1}-01-01`);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/holidays?country=KZ&year={{bookingYear}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "KZ"
+                },
+                {
+                  "key": "year",
+                  "value": "{{bookingYear}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Second call comes from the cache (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('The answer is cached', () => pm.expect(pm.response.json().meta.source).to.eql('memory'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/holidays?country=KZ&year={{bookingYear}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "KZ"
+                },
+                {
+                  "key": "year",
+                  "value": "{{bookingYear}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid country code (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/holidays?country=1Z",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "1Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown country (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/holidays?country=ZZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "ZZ"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Wrong API address: needs npm run start:broken-api (502)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 502', () => pm.response.to.have.status(502));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('BadGateway');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{brokenBaseUrl}}/api/external/holidays?year=2031",
+              "host": [
+                "{{brokenBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2031"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Rooms",
+      "item": [
+        {
+          "name": "List rooms (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Body has data and meta', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.all.keys('page', 'limit', 'total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms?q=wifi&type=meeting&sort=hourlyRate&order=desc&page=1&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "wifi"
+                },
+                {
+                  "key": "type",
+                  "value": "meeting"
+                },
+                {
+                  "key": "sort",
+                  "value": "hourlyRate"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid sort field (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms?sort=password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "password"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a room (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const room = pm.response.json();",
+                  "pm.test('Body is a room', () => {",
+                  "  pm.expect(room).to.include.keys('id', 'name', 'capacity', 'hourlyRate', 'amenities');",
+                  "  pm.expect(pm.response.headers.get('Location')).to.eql(`/api/rooms/${room.id}`);",
+                  "});",
+                  "pm.collectionVariables.set('roomId', room.id);",
+                  "pm.collectionVariables.set('roomName', room.name);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Room {{$timestamp}}\",\n  \"type\": \"meeting\",\n  \"capacity\": 6,\n  \"hourlyRate\": 2500,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Validation error (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"type\": \"meeting\",\n  \"capacity\": 500,\n  \"hourlyRate\": 2500,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Duplicate name (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{roomName}}\",\n  \"type\": \"meeting\",\n  \"capacity\": 6,\n  \"hourlyRate\": 2500,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get the room (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const room = pm.response.json();",
+                  "pm.test('Body is a room', () => {",
+                  "  pm.expect(room).to.include.keys('id', 'name', 'capacity', 'hourlyRate', 'amenities');",
+                  "  pm.expect(room.bookings).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get the room with external data (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const room = pm.response.json();",
+                  "pm.test('Body is a room', () => {",
+                  "  pm.expect(room).to.include.keys('id', 'name', 'capacity', 'hourlyRate', 'amenities');",
+                  "  pm.expect(room.external.nextClosedDays).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}?include=external",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "external"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Room id is not a UUID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown room (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update the room (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const room = pm.response.json();",
+                  "pm.test('Body is a room', () => {",
+                  "  pm.expect(room).to.include.keys('id', 'name', 'capacity', 'hourlyRate', 'amenities');",
+                  "  pm.expect(room.capacity).to.eql(8);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{roomName}}\",\n  \"type\": \"meeting\",\n  \"capacity\": 8,\n  \"hourlyRate\": 2000,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update an unknown room (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nobody\",\n  \"type\": \"meeting\",\n  \"capacity\": 6,\n  \"hourlyRate\": 2500,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bookings (transaction)",
+      "item": [
+        {
+          "name": "Book the room (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Price is calculated on the server', () => {",
+                  "  const booking = pm.response.json();",
+                  "  pm.expect(booking).to.include.keys('id', 'roomId', 'startsAt', 'endsAt', 'status');",
+                  "  pm.expect(booking.totalPrice).to.eql(4840);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userEmail\": \"postman@example.com\",\n  \"startsAt\": \"{{bookingDate}}T10:00:00+05:00\",\n  \"endsAt\": \"{{bookingDate}}T12:00:00+05:00\",\n  \"memberType\": \"member\",\n  \"projector\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Overlapping time (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userEmail\": \"postman@example.com\",\n  \"startsAt\": \"{{bookingDate}}T10:00:00+05:00\",\n  \"endsAt\": \"{{bookingDate}}T12:00:00+05:00\",\n  \"memberType\": \"member\",\n  \"projector\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Public holiday (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userEmail\": \"postman@example.com\",\n  \"startsAt\": \"{{holidayDate}}T10:00:00+05:00\",\n  \"endsAt\": \"{{holidayDate}}T12:00:00+05:00\",\n  \"memberType\": \"member\",\n  \"projector\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "End before start (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userEmail\": \"postman@example.com\",\n  \"startsAt\": \"{{bookingDate}}T10:00:00+05:00\",\n  \"endsAt\": \"{{bookingDate}}T08:00:00+05:00\",\n  \"memberType\": \"member\",\n  \"projector\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Bookings of the room (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Body is an array with one booking', () => pm.expect(pm.response.json()).to.be.an('array').with.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bookings of an unknown room (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/00000000-0000-4000-8000-000000000000/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "00000000-0000-4000-8000-000000000000",
+                "bookings"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Report",
+      "item": [
+        {
+          "name": "Room usage (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Rows have aggregates', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data[0]).to.include.keys('name', 'bookings', 'bookedHours', 'revenue', 'averagePrice');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/room-usage?from=2026-11-01&to=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "room-usage"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid date (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('ValidationError');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/room-usage?from=yesterday",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "room-usage"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "yesterday"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Delete",
+      "item": [
+        {
+          "name": "Room with bookings cannot be deleted (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('Conflict');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{roomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{roomId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a room without bookings (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const room = pm.response.json();",
+                  "pm.test('Body is a room', () => {",
+                  "  pm.expect(room).to.include.keys('id', 'name', 'capacity', 'hourlyRate', 'amenities');",
+                  "});",
+                  "pm.collectionVariables.set('emptyRoomId', room.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Empty Room {{$timestamp}}\",\n  \"type\": \"meeting\",\n  \"capacity\": 6,\n  \"hourlyRate\": 2500,\n  \"floor\": 2,\n  \"amenities\": [\n    \"wifi\",\n    \"whiteboard\"\n  ],\n  \"description\": \"Created in Postman\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete the room (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Body is empty', () => pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{emptyRoomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{emptyRoomId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete it again (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error has the common shape', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.error).to.eql('NotFound');",
+                  "  pm.expect(body.message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms/{{emptyRoomId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rooms",
+                "{{emptyRoomId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
