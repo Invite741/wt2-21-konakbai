@@ -1,6 +1,8 @@
 import * as roomsService from '../services/rooms.service.js';
+import * as holidaysService from '../services/holidays.service.js';
 
 const PAGE_SIZE = 6;
+const API_PAGE_SIZE = 20;
 const DEFAULT_VALUES = { type: 'meeting', capacity: 4, floor: 1, amenities: [], isActive: true };
 
 export async function list(req, res) {
@@ -37,11 +39,27 @@ export async function remove(req, res) {
 }
 
 export async function apiList(req, res) {
-  const { items, total } = await roomsService.list(req.valid.query);
-  res.set('X-Total-Count', String(total));
-  res.json(items);
+  const { limit = API_PAGE_SIZE, page = 1, ...filters } = req.valid.query;
+  const { items, total } = await roomsService.list({ ...filters, limit, page, keepPage: true });
+  res.json({ data: items, meta: { page, limit, total } });
 }
 
-export function apiShow(req, res) {
-  res.json(req.item);
+export async function apiShow(req, res) {
+  const room = await roomsService.getWithBookings(req.params.id);
+  if (req.valid.query.include === 'external') room.external = await holidaysService.upcoming();
+  res.json(room);
+}
+
+export async function apiCreate(req, res) {
+  const room = await roomsService.create(req.valid.body);
+  res.status(201).location(`/api/rooms/${room.id}`).json(room);
+}
+
+export async function apiUpdate(req, res) {
+  res.json(await roomsService.update(req.item.id, req.valid.body));
+}
+
+export async function apiRemove(req, res) {
+  await roomsService.remove(req.params.id);
+  res.status(204).end();
 }

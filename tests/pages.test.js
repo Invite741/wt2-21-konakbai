@@ -1,8 +1,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import request from 'supertest';
-import { app, resetRooms, validRoom } from './helpers.js';
+import { app, pool, resetDatabase, UNKNOWN_ID, validRoom } from './helpers.js';
 
 const post = (url, data) => request(app).post(url).type('form').send(data);
 const createRoom = async (data = {}) => {
@@ -11,7 +10,7 @@ const createRoom = async (data = {}) => {
 };
 
 describe('pages', () => {
-  beforeEach(resetRooms);
+  beforeEach(resetDatabase);
 
   for (const url of ['/', '/about', '/rooms', '/rooms/new', '/calculator']) {
     test(`GET ${url} returns 200 with the personal footer`, async () => {
@@ -21,15 +20,14 @@ describe('pages', () => {
     });
   }
 
-  test('create redirects with 303, shows a message and is written to the file', async () => {
+  test('create redirects with 303, shows a message and is written to the database', async () => {
     const res = await post('/rooms', validRoom).expect(303);
     assert.match(res.headers.location, /^\/rooms\/[0-9a-f-]{36}\?msg=created$/);
     const page = await request(app).get(res.headers.location).expect(200);
     assert.match(page.text, /Room created/);
-    const saved = JSON.parse(await readFile(process.env.ROOMS_FILE, 'utf8')).find((r) => r.name === 'Test Room');
-    assert.equal(saved.capacity, 6);
-    assert.equal(saved.hourlyRate, 2500.5);
-    assert.deepEqual(saved.amenities, ['wifi', 'whiteboard']);
+    const { rows } = await pool.query("SELECT capacity, hourly_rate FROM rooms WHERE name = 'Test Room'");
+    assert.deepEqual(rows, [{ capacity: 6, hourly_rate: '2500.50' }]);
+    assert.match(page.text, /wifi<\/span><span class="tag">whiteboard/);
   });
 
   test('invalid create returns 400 and keeps the entered values', async () => {
@@ -51,10 +49,22 @@ describe('pages', () => {
   });
 
   test('every /:id route returns 404 for an unknown id', async () => {
-    await request(app).get('/rooms/unknown').expect(404).expect('Content-Type', /html/);
-    await request(app).get('/rooms/unknown/edit').expect(404);
-    await post('/rooms/unknown', validRoom).expect(404);
-    await post('/rooms/unknown/delete').expect(404);
+    await request(app).get(`/rooms/${UNKNOWN_ID}`).expect(404).expect('Content-Type', /html/);
+    await request(app).get(`/rooms/${UNKNOWN_ID}/edit`).expect(404);
+    await post(`/rooms/${UNKNOWN_ID}`, validRoom).expect(404);
+    await post(`/rooms/${UNKNOWN_ID}/delete`).expect(404);
+  });
+
+  test('an id that is not a UUID returns a 400 page', async () => {
+    const res = await request(app).get('/rooms/unknown').expect(400).expect('Content-Type', /html/);
+    assert.match(res.text, /invalid format/);
+    assert.ok(!res.text.includes('uuid'));
+  });
+
+  test('a room with bookings cannot be deleted from the page', async () => {
+    const { rows } = await pool.query('SELECT room_id FROM bookings LIMIT 1');
+    const res = await post(`/rooms/${rows[0].room_id}/delete`).expect(409);
+    assert.match(res.text, /cannot be deleted/);
   });
 
   test('duplicate name returns 409 in the form, saving under its own name is allowed', async () => {
@@ -105,14 +115,14 @@ describe('pages', () => {
     assert.ok(!(await request(app).get('/rooms?msg=constructor')).text.includes('class="flash"'));
   });
 
-  test('broken data file gives a generic 500 without details', async (t) => {
+  test('a database failure gives a generic 500 without details', async (t) => {
     t.mock.method(console, 'error', () => {});
-    const { writeFile } = await import('node:fs/promises');
-    await writeFile(process.env.ROOMS_FILE, '{broken');
+    await pool.query('ALTER TABLE rooms RENAME COLUMN floor TO level');
     const page = await request(app).get('/rooms').expect(500);
     assert.match(page.text, /Something went wrong/);
-    assert.ok(!page.text.includes('JSON'));
+    assert.ok(!page.text.includes('column'));
     const api = await request(app).get('/api/rooms').expect(500);
     assert.equal(api.body.error, 'InternalServerError');
+    assert.ok(!api.text.includes('column'));
   });
 });
