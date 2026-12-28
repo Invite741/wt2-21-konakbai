@@ -2,6 +2,8 @@ import { badRequest } from '../lib/errors.js';
 
 const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DATETIME_PATTERN = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TRUE_VALUES = ['true', 'on', '1', 'yes'];
 
 function isRealDate(text) {
@@ -26,10 +28,18 @@ function checkArray(label, rule, raw) {
   return { value: items };
 }
 
+function checkStrictBoolean(label, rule, raw) {
+  if (isEmpty(raw)) return rule.required ? { error: `${label} is required` } : { value: rule.default };
+  if (raw === true || raw === 'true') return { value: true };
+  if (raw === false || raw === 'false') return { value: false };
+  return { error: `${label} must be true or false` };
+}
+
 function checkField(name, rule, raw) {
   const label = rule.label ?? name;
 
   if (rule.type === 'boolean') {
+    if (rule.strict) return checkStrictBoolean(label, rule, raw);
     return { value: TRUE_VALUES.includes(String(raw).toLowerCase()) };
   }
   if (rule.type === 'array') return checkArray(label, rule, raw);
@@ -38,8 +48,11 @@ function checkField(name, rule, raw) {
     if (rule.required) return { error: `${label} is required` };
     return { value: rule.default };
   }
-  if (typeof raw !== 'string') return { error: `${label} must be a single value` };
-  const text = raw.trim();
+  const isNumeric = rule.type === 'number' || rule.type === 'integer';
+  if (typeof raw !== 'string' && !(isNumeric && typeof raw === 'number')) {
+    return { error: `${label} must be a single ${isNumeric ? 'number' : 'text value'}` };
+  }
+  const text = String(raw).trim();
 
   switch (rule.type) {
     case 'string': {
@@ -61,6 +74,18 @@ function checkField(name, rule, raw) {
       if (rule.min !== undefined && text < rule.min) return { error: `${label} must not be before ${rule.min}` };
       if (rule.max !== undefined && text > rule.max) return { error: `${label} must not be after ${rule.max}` };
       return { value: text };
+    }
+    case 'datetime': {
+      const match = DATETIME_PATTERN.exec(text);
+      const date = new Date(text);
+      if (!match || !isRealDate(match[1]) || Number.isNaN(date.getTime())) {
+        return { error: `${label} must be an ISO date and time with a time zone, for example 2027-02-15T10:00:00+05:00` };
+      }
+      return { value: date };
+    }
+    case 'email': {
+      if (text.length > 254 || !EMAIL_PATTERN.test(text)) return { error: `${label} must be a valid email address` };
+      return { value: text.toLowerCase() };
     }
     case 'enum': {
       if (!rule.values.includes(text)) return { error: `${label} must be one of: ${rule.values.join(', ')}` };

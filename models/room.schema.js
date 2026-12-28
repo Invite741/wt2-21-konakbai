@@ -32,12 +32,17 @@ export const roomSchema = {
   isActive: { type: 'boolean', label: 'Active' },
 };
 
+export const roomApiSchema = {
+  ...roomSchema,
+  isActive: { type: 'boolean', label: 'Active', strict: true, required: true },
+};
+
 export const listQuerySchema = {
   q: { type: 'string', label: 'Search text', max: 100 },
   type: { type: 'enum', label: 'Type', values: ROOM_TYPES },
   active: { type: 'enum', label: 'Active', values: ['true', 'false'] },
   sort: { type: 'enum', label: 'Sort field', values: SORT_FIELDS, default: 'name' },
   order: { type: 'enum', label: 'Sort order', values: ['asc', 'desc'], default: 'asc' },
-  page: { type: 'integer', label: 'Page', min: 1 },
+  page: { type: 'integer', label: 'Page', min: 1, max: 100000 },
   limit: { type: 'integer', label: 'Limit', min: 1, max: 50 },
 };
