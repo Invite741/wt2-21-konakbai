@@ -1,13 +1,15 @@
 {
   "name": "wt2-21-konakbai",
-  "version": "2.0.0",
-  "description": "WT2 A2 - Variant 21 Coworking and Meeting Rooms: Express 5 + MVC + EJS",
+  "version": "3.0.0",
+  "description": "WT2 A3 - Variant 21 Coworking and Meeting Rooms: Express 5 + PostgreSQL + Nager.Date",
   "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test"
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js",
+    "test": "node --env-file-if-exists=.env --test",
+    "db:setup": "node --env-file-if-exists=.env scripts/db-setup.js",
+    "start:broken-api": "node --env-file-if-exists=.env scripts/start-broken-api.js"
   },
   "engines": {
     "node": ">=22"
@@ -22,7 +24,8 @@
   "license": "ISC",
   "dependencies": {
     "ejs": "^7.0.2",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
